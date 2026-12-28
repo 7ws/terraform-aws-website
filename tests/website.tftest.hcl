@@ -70,6 +70,21 @@ run "email_records_are_kept_next_to_the_website" {
   }
 }
 
+run "an_email_address_is_all_it_takes_to_have_a_contact_form" {
+  command = plan
+
+  # Given / When
+  variables {
+    contact_email = "info@example.com"
+  }
+
+  # Then
+  assert {
+    condition     = length(module.contact_form) == 1 && length(module.email) == 1
+    error_message = "There is no contact form to email its submissions."
+  }
+}
+
 run "pages_are_only_readable_through_the_website" {
   # Given / When
   command = apply

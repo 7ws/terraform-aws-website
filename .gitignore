@@ -1,5 +1,7 @@
 .DS_Store
 .terraform/
 .terraform.lock.hcl
+__pycache__/
+builds/
 *.tfstate
 *.tfstate.*

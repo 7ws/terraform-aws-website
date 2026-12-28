@@ -23,6 +23,11 @@ output "distribution_domain_name" {
   value       = module.cdn.cloudfront_distribution_domain_name
 }
 
+output "contact_form_url" {
+  description = "Address for the `action` of the contact form, if any."
+  value       = one(module.contact_form[*].lambda_function_url)
+}
+
 output "visit_stats_url" {
   description = "Dashboard with the visits to the website."
   value       = "https://console.aws.amazon.com/cloudwatch/home?region=us-east-1#dashboards/dashboard/${var.name}-visits"

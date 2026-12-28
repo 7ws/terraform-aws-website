@@ -17,5 +17,6 @@ lint:  ## Check format and types
 .PHONY: test
 test:  ## Run tests, without an AWS account
 	docker run --rm --volume "$(CURDIR):/module:ro" --workdir /module $(NODE) node --test tests/
+	cd contact_form &&uv run --no-project --python 3.14 --with pytest==9.2.0 --with boto3==1.45.8 pytest -p no:cacheprovider
 	terraform init -input=false
 	terraform test

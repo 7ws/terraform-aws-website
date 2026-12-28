@@ -32,6 +32,12 @@ variable "records" {
   default = {}
 }
 
+variable "contact_email" {
+  description = "Set it to have a contact form, whose submissions this address receives, e.g. `info@example.com`."
+  type        = string
+  default     = null
+}
+
 variable "content_security_policy" {
   description = "Value of the `Content-Security-Policy` header. Not sent by default."
   type        = string

@@ -17,6 +17,12 @@ See the other inputs in [variables.tf](variables.tf), e.g. `records` for the ema
 
 The first `terraform apply` waits 10 minutes for the certificate, which AWS only issues once the domain uses the `nameservers` output. Turn DNSSEC off at the registrar, set the nameservers, and apply again if it gave up.
 
+## Receive a contact form by email
+
+Set `contact_email` to your address, and use the `contact_form_url` output as the `action` of a form with the fields `name`, `company` and `email`. All of them are required, and replies go to the visitor.
+
+Until AWS [takes the account out of the SES sandbox](https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html), the recipient has to be a verified address or domain.
+
 ## Publish pages
 
 Upload them to the `bucket` output, then invalidate the `distribution_id` output:
