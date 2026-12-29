@@ -8,12 +8,53 @@ from botocore.stub import Stubber
 from handler import handle
 
 
-def test_contact_form__complete_submission__reaches_our_inbox(
-    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+@pytest.mark.parametrize(
+    ("fields", "body", "message", "reply_to"),
+    [
+        (
+            "name,company,email",
+            b"name=Jos%C3%A9+Silva&company=Padaria+%26+Cia&email=jose%40example.com",
+            "Name: José Silva\nCompany: Padaria & Cia\nEmail: jose@example.com",
+            ["jose@example.com"],
+        ),
+        (
+            "name,whatsapp",
+            b"name=Jos%C3%A9+Silva&whatsapp=%2811%29+98765-4321",
+            "Name: José Silva\nWhatsapp: (11) 98765-4321",
+            [],
+        ),
+        (
+            "name,company,email",
+            b"name=Ana&company=+&email=&coupon=FREE",
+            "Name: Ana",
+            [],
+        ),
+        (
+            "name,message",
+            b"name=Ana&message=" + b"a" * 4096,
+            f"Name: Ana\nMessage: {'a' * 4096}",
+            [],
+        ),
+    ],
+    ids=[
+        "reachable by email",
+        "reachable by WhatsApp",
+        "only some of our fields",
+        "long message",
+    ],
+)
+def test_contact_form__submission__reaches_our_inbox_with_the_fields_we_ask_for(
+    fields: str,
+    body: bytes,
+    message: str,
+    reply_to: list[str],
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
     # Given
     caplog.set_level(logging.INFO)
     monkeypatch.setenv("DOMAIN", "example.org")
+    monkeypatch.setenv("FIELDS", fields)
     monkeypatch.setenv("SENDER", "website@example.org")
     monkeypatch.setenv("RECIPIENT", "info@example.org")
     ses = boto3.client("sesv2", region_name="us-east-1")
@@ -25,21 +66,15 @@ def test_contact_form__complete_submission__reaches_our_inbox(
         {
             "FromEmailAddress": "website@example.org",
             "Destination": {"ToAddresses": ["info@example.org"]},
-            "ReplyToAddresses": ["jose@example.com"],
+            "ReplyToAddresses": reply_to,
             "Content": {
                 "Simple": {
                     "Subject": {"Data": "New contact from example.org"},
-                    "Body": {
-                        "Text": {
-                            "Data": "Name: José Silva\nCompany: Padaria & Cia\nEmail: jose@example.com",
-                            "Charset": "UTF-8",
-                        }
-                    },
+                    "Body": {"Text": {"Data": message, "Charset": "UTF-8"}},
                 }
             },
         },
     )
-    body = b"name=Jos%C3%A9+Silva&company=Padaria+%26+Cia&email=jose%40example.com"
 
     # When
     with mailbox:
@@ -59,17 +94,18 @@ def test_contact_form__complete_submission__reaches_our_inbox(
     "body",
     [
         None,
-        "name=Ana&company=Acme",
-        "name=Ana&company=+&email=ana%40example.com",
-        f"name={'a' * 257}&company=Acme&email=ana%40example.com",
+        "name=+&company=",
+        "coupon=FREE",
+        f"name=Ana&message={'a' * 4097}",
     ],
-    ids=["empty", "missing email", "blank company", "name too long"],
+    ids=["empty", "blank fields", "none of our fields", "message too long"],
 )
 def test_contact_form__invalid_submission__is_refused_without_emailing_us(
     body: str | None, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
     # Given
     caplog.set_level(logging.INFO)
+    monkeypatch.setenv("FIELDS", "name,company,email,message")
     ses = boto3.client("sesv2", region_name="sa-east-1")
     monkeypatch.setattr("handler.boto3.client", lambda service: ses)
 

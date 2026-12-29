@@ -38,6 +38,12 @@ variable "contact_email" {
   default     = null
 }
 
+variable "contact_fields" {
+  description = "Fields of the contact form to email, whenever they are submitted. Any others are ignored. Replies go to the visitor's `email`, if submitted."
+  type        = list(string)
+  default     = ["name", "company", "email"]
+}
+
 variable "content_security_policy" {
   description = "Value of the `Content-Security-Policy` header. Not sent by default."
   type        = string

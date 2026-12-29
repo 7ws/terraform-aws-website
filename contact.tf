@@ -30,6 +30,7 @@ module "contact_form" {
 
   environment_variables = {
     DOMAIN    = var.domain
+    FIELDS    = join(",", var.contact_fields)
     SENDER    = "website@${var.domain}"
     RECIPIENT = var.contact_email
   }
