@@ -28,6 +28,11 @@ output "contact_form_url" {
   value       = one(module.contact_form[*].lambda_function_url)
 }
 
+output "contact_form_sitekey" {
+  description = "Turnstile site key for the contact form, if any."
+  value       = one(cloudflare_turnstile_widget.contact_form[*].sitekey)
+}
+
 output "visit_stats_url" {
   description = "Dashboard with the visits to the website."
   value       = "https://console.aws.amazon.com/cloudwatch/home?region=us-east-1#dashboards/dashboard/${var.name}-visits"

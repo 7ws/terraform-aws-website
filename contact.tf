@@ -20,6 +20,15 @@ module "email" {
   ses_user_enabled  = false
 }
 
+resource "cloudflare_turnstile_widget" "contact_form" {
+  count = var.contact_email == null ? 0 : 1
+
+  account_id = var.cloudflare_account_id
+  name       = "${var.name}-contact"
+  domains    = [var.domain]
+  mode       = "managed"
+}
+
 module "contact_form" {
   source  = "terraform-aws-modules/lambda/aws"
   version = "8.13.4"
@@ -38,10 +47,12 @@ module "contact_form" {
   reserved_concurrent_executions = 2
 
   environment_variables = {
-    DOMAIN    = var.domain
-    FIELDS    = join(",", var.contact_fields)
-    SENDER    = "website@${var.domain}"
-    RECIPIENT = var.contact_email
+    DOMAIN           = var.domain
+    FIELDS           = join(",", var.contact_fields)
+    PATTERNS         = jsonencode(var.contact_patterns)
+    SENDER           = "website@${var.domain}"
+    RECIPIENT        = var.contact_email
+    TURNSTILE_SECRET = one(cloudflare_turnstile_widget.contact_form[*].secret)
   }
 
   attach_policy_statements = true

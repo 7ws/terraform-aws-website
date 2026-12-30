@@ -30,6 +30,8 @@ mock_provider "aws" {
   }
 }
 
+mock_provider "cloudflare" {}
+
 override_module {
   target = module.certificate
   outputs = {
@@ -70,7 +72,28 @@ run "email_records_are_kept_next_to_the_website" {
   }
 }
 
-run "an_email_address_is_all_it_takes_to_have_a_contact_form" {
+run "a_contact_form_emails_submissions_and_keeps_bots_off" {
+  command = plan
+
+  # Given / When
+  variables {
+    contact_email         = "info@example.com"
+    cloudflare_account_id = "0123456789abcdef0123456789abcdef"
+  }
+
+  # Then
+  assert {
+    condition     = length(module.contact_form) == 1 && length(module.email) == 1
+    error_message = "There is no contact form to email its submissions."
+  }
+
+  assert {
+    condition     = one(cloudflare_turnstile_widget.contact_form).domains == tolist(["example.com"])
+    error_message = "Bots are not kept off the contact form of the website."
+  }
+}
+
+run "a_contact_form_open_to_bots_is_refused" {
   command = plan
 
   # Given / When
@@ -79,10 +102,7 @@ run "an_email_address_is_all_it_takes_to_have_a_contact_form" {
   }
 
   # Then
-  assert {
-    condition     = length(module.contact_form) == 1 && length(module.email) == 1
-    error_message = "There is no contact form to email its submissions."
-  }
+  expect_failures = [var.cloudflare_account_id]
 }
 
 run "a_contact_form_may_email_an_address_of_another_domain" {
@@ -90,7 +110,8 @@ run "a_contact_form_may_email_an_address_of_another_domain" {
 
   # Given / When
   variables {
-    contact_email = "info@example.org"
+    contact_email         = "info@example.org"
+    cloudflare_account_id = "0123456789abcdef0123456789abcdef"
   }
 
   # Then

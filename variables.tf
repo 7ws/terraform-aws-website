@@ -39,9 +39,26 @@ variable "contact_email" {
 }
 
 variable "contact_fields" {
-  description = "Fields of the contact form to email, whenever they are submitted. Any others are ignored. Replies go to the visitor's `email`, if submitted."
+  description = "Fields of the contact form to email. Submissions that lack any are refused, and other fields are ignored. Replies go to the visitor's `email`, if it is one of them."
   type        = list(string)
   default     = ["name", "company", "email"]
+}
+
+variable "contact_patterns" {
+  description = "Regular expressions that fields of the contact form have to match entirely, e.g. `{ whatsapp = \"[0-9]{11}\" }`."
+  type        = map(string)
+  default     = {}
+}
+
+variable "cloudflare_account_id" {
+  description = "Cloudflare account of the Turnstile widget that keeps bots off the contact form. Required to have a contact form."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.contact_email == null || var.cloudflare_account_id != null
+    error_message = "A contact form requires cloudflare_account_id."
+  }
 }
 
 variable "content_security_policy" {

@@ -6,7 +6,7 @@ This Terraform module hosts a static website at your domain: a private S3 bucket
 
 ```hcl
 module "website" {
-  source = "git::https://github.com/7ws/terraform-aws-website.git?ref=v1.1.1"
+  source = "git::https://github.com/7ws/terraform-aws-website.git?ref=v2.0.0"
 
   name   = "example-website"
   domain = "example.com"
@@ -21,7 +21,9 @@ The first `terraform apply` waits 10 minutes for the certificate, which AWS only
 
 Set `contact_email` to your address, and use the `contact_form_url` output as the `action` of a form with the fields `name`, `company` and `email`. To ask for something else, set `contact_fields`, e.g. to `["name", "whatsapp"]`.
 
-You receive the fields the visitor filled in, so mark those you need as `required` in the form. Replies go to their `email`, if there is one.
+Every field is required, so mark them as such in the form. To refuse nonsense, e.g. in a phone number, set `contact_patterns`. Replies go to the visitor's `email`, if there is one.
+
+[Turnstile](https://developers.cloudflare.com/turnstile/) keeps bots off the form. Set `cloudflare_account_id`, and `CLOUDFLARE_API_TOKEN` in the environment to a token that can edit Turnstile sites. Then [add the widget to the form](https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/) with the `contact_form_sitekey` output. If you set `content_security_policy`, [allow Turnstile in it](https://developers.cloudflare.com/turnstile/reference/content-security-policy/).
 
 Until AWS [takes the account out of the SES sandbox](https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html), the recipient has to be a verified address or domain.
 
