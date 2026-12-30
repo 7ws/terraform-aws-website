@@ -7,7 +7,7 @@ This Terraform module hosts a static website at your domain: a private S3 bucket
 <!-- x-release-please-start-version -->
 ```hcl
 module "website" {
-  source = "git::https://github.com/7ws/terraform-aws-website.git?ref=v2.0.0"
+  source = "git::https://github.com/7ws/terraform-aws-website.git?ref=v2.1.0"
 
   name   = "example-website"
   domain = "example.com"
