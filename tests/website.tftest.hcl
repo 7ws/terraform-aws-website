@@ -85,6 +85,21 @@ run "an_email_address_is_all_it_takes_to_have_a_contact_form" {
   }
 }
 
+run "a_contact_form_may_email_an_address_of_another_domain" {
+  command = plan
+
+  # Given / When
+  variables {
+    contact_email = "info@example.org"
+  }
+
+  # Then
+  assert {
+    condition     = toset(local.contact_identities) == toset(["example.com", "example.org", "info@example.org"])
+    error_message = "The contact form lacks permission to email its recipient."
+  }
+}
+
 run "pages_are_only_readable_through_the_website" {
   # Given / When
   command = apply

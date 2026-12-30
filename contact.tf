@@ -1,3 +1,12 @@
+locals {
+  # In its sandbox, SES also requires permission on the identity that verifies the recipient.
+  contact_identities = var.contact_email == null ? [] : distinct([
+    var.domain,
+    var.contact_email,
+    split("@", var.contact_email)[1],
+  ])
+}
+
 module "email" {
   source  = "cloudposse/ses/aws"
   version = "0.25.3"
@@ -39,7 +48,7 @@ module "contact_form" {
   policy_statements = {
     email = {
       actions   = ["ses:SendEmail"]
-      resources = [module.email[0].ses_domain_identity_arn]
+      resources = [for identity in local.contact_identities : "arn:aws:ses:*:*:identity/${identity}"]
     }
   }
 
