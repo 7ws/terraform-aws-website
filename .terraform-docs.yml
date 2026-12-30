@@ -1,0 +1,27 @@
+formatter: markdown
+
+output:
+  file: README.md
+
+content: |-
+  ## Inputs
+
+  | Name | Description | Type | Default |
+  | --- | --- | --- | --- |
+  {{- range .Module.Inputs }}
+  | `{{ .Name }}` | {{ .Description }} | `{{ regexReplaceAll "(?s)[(][{].*[}][)]" (tostring .Type) "" }}` | {{ if .Required }}**Required**{{ else }}`{{ .GetValue | replace "\n" "" | replace "[  " "[" | replace "  " " " }}`{{ end }} |
+  {{- end }}
+
+  ## Outputs
+
+  | Name | Description |
+  | --- | --- |
+  {{- range .Module.Outputs }}
+  | `{{ .Name }}` | {{ .Description }} |
+  {{- end }}
+
+settings:
+  lockfile: false
+
+sort:
+  by: required

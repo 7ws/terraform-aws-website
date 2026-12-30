@@ -15,7 +15,7 @@ module "website" {
 ```
 <!-- x-release-please-end -->
 
-See the other inputs in [variables.tf](variables.tf), e.g. `records` for the email of the domain.
+See the other [inputs](#inputs), e.g. [`records`](variables.tf) for the email of the domain.
 
 The first `terraform apply` waits 10 minutes for the certificate, which AWS only issues once the domain uses the `nameservers` output. Turn DNSSEC off at the registrar, set the nameservers, and apply again if it gave up.
 
@@ -40,3 +40,34 @@ aws cloudfront create-invalidation --distribution-id "$distribution_id" --paths 
 
 - `/` and `/about/` show the `index.html` in that directory, and `/about` redirects to `/about/`.
 - `/404.html` is shown for pages that do not exist.
+
+<!-- BEGIN_TF_DOCS -->
+## Inputs
+
+| Name | Description | Type | Default |
+| --- | --- | --- | --- |
+| `domain` | Domain of the website, e.g. `example.com`. `www` redirects to it. | `string` | **Required** |
+| `name` | Prefix for the names of every resource, e.g. `example-website`. | `string` | **Required** |
+| `bucket` | Name of the bucket that holds the pages. Defaults to `name`. | `string` | `null` |
+| `cloudflare_account_id` | Cloudflare account of the Turnstile widget that keeps bots off the contact form. Required to have a contact form. | `string` | `null` |
+| `contact_email` | Set it to have a contact form, whose submissions this address receives, e.g. `info@example.com`. | `string` | `null` |
+| `contact_fields` | Fields of the contact form to email. Submissions that lack any are refused, and other fields are ignored. Replies go to the visitor's `email`, if it is one of them. | `list(string)` | `["name", "company", "email"]` |
+| `contact_patterns` | Regular expressions that fields of the contact form have to match entirely, e.g. `{ whatsapp = "[0-9]{11}" }`. | `map(string)` | `{}` |
+| `content_security_policy` | Value of the `Content-Security-Policy` header. Not sent by default. | `string` | `null` |
+| `price_class` | Where CloudFront serves the website from: `PriceClass_100`, `PriceClass_200` or `PriceClass_All`. | `string` | `"PriceClass_All"` |
+| `records` | Further DNS records of the domain, e.g. for email. The subdomain is `name`, or else the key. Set `full_name` for the domain itself. | `map(object)` | `{}` |
+| `subject_alternative_names` | Other domains the certificate covers. They have to include `www`, which is the default. | `list(string)` | `null` |
+
+## Outputs
+
+| Name | Description |
+| --- | --- |
+| `bucket` | Bucket to upload the pages to. |
+| `contact_form_sitekey` | Turnstile site key for the contact form, if any. |
+| `contact_form_url` | Address for the `action` of the contact form, if any. |
+| `distribution_domain_name` | Address CloudFront gives the website, e.g. `d111111abcdef8.cloudfront.net`. |
+| `distribution_id` | CloudFront distribution to invalidate after uploading the pages. |
+| `nameservers` | Nameservers to set at the registrar of the domain. |
+| `visit_stats_url` | Dashboard with the visits to the website. |
+| `zone_id` | ID of the Route 53 zone of the domain. |
+<!-- END_TF_DOCS -->
